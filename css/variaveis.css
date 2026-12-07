@@ -1,0 +1,57 @@
+/*
+ * ============================================================
+ *  IDENTIDADE VISUAL — MÉTODO A.L.I.N.H.A.R
+ *  Cores e fontes do site inteiro ficam aqui.
+ *  Ao trocar uma cor, confira o contraste em
+ *  https://webaim.org/resources/contrastchecker/ (mínimo 4,5:1
+ *  para texto normal).
+ * ============================================================
+ */
+:root {
+  /* ---------- Cores principais ---------- */
+  --cor-marinho: #0b1d47;          /* fundo escuro (cabeçalho, seções escuras, rodapé) */
+  --cor-marinho-claro: #15306b;    /* variação para cards sobre o marinho */
+  --cor-dourado: #c9a13b;          /* destaque sobre fundo escuro (contraste 6,8:1 no marinho) */
+  --cor-dourado-claro: #e2c57a;    /* brilho / detalhes decorativos */
+  --cor-dourado-texto: #7a5a12;    /* dourado para TEXTO sobre fundo claro (contraste 5,6:1) */
+  --cor-creme: #f4efe6;            /* fundo claro principal (combina com o logo) */
+  --cor-creme-escuro: #e9e1d2;     /* bordas e separadores sobre o creme */
+  --cor-branco: #ffffff;
+
+  /* ---------- Texto ---------- */
+  --cor-texto: #1c2333;            /* texto sobre fundo claro */
+  --cor-texto-suave: #4a5163;      /* texto secundário sobre fundo claro (7:1) */
+  --cor-texto-claro: #f4efe6;      /* texto sobre fundo escuro */
+  --cor-texto-claro-suave: #c9cfdc;/* texto secundário sobre fundo escuro */
+
+  /* ---------- Estados ---------- */
+  --cor-whatsapp: #0f7a3d;         /* verde escuro o bastante para texto branco (5,4:1) */
+  --cor-whatsapp-hover: #0b5f2f;
+  --cor-erro: #a1221b;
+  --cor-sucesso: #1d6b37;
+  --cor-foco: #c9a13b;
+
+  /* ---------- Fontes ---------- */
+  /* Fontes do sistema: carregam na hora e não enviam dados a terceiros. */
+  --fonte-titulo: Georgia, "Times New Roman", serif;
+  --fonte-texto: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Tamanhos (crescem um pouco em telas maiores) */
+  --texto-base: 1.0625rem;  /* 17px */
+  --texto-pequeno: 0.9375rem;
+  --titulo-1: clamp(2.1rem, 8vw, 4rem);
+  --titulo-2: clamp(1.6rem, 5vw, 2.5rem);
+  --titulo-3: clamp(1.15rem, 3vw, 1.35rem);
+
+  /* ---------- Espaçamentos e formas ---------- */
+  --espaco-xs: 0.5rem;
+  --espaco-sm: 1rem;
+  --espaco-md: 1.5rem;
+  --espaco-lg: 2.5rem;
+  --espaco-xl: clamp(3.5rem, 10vw, 6rem);
+  --largura-max: 72rem;
+  --raio: 14px;
+  --raio-pequeno: 8px;
+  --sombra: 0 10px 30px rgba(11, 29, 71, 0.12);
+  --transicao: 200ms ease;
+}
