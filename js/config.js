@@ -8,8 +8,8 @@
  */
 window.ALINHAR_CONFIG = {
   contatos: {
-    // TODO: número com DDI + DDD, só dígitos. Ex.: "5511999998888"
-    whatsapp: "5500000000000",
+    // Número com DDI + DDD, só dígitos. (34) 99128-0640
+    whatsapp: "5534991280640",
     // Mensagem que já aparece escrita quando a pessoa abre o WhatsApp
     whatsappMensagem: "Olá, Ricardo! Vim pelo site e quero saber mais sobre o Método ALINHAR.",
     // TODO: usuário do Instagram, sem o @

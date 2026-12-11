@@ -506,3 +506,41 @@ a:hover { color: var(--cor-dourado-texto); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Atendimento ---------- */
+.secao--creme-escuro { background: var(--cor-creme-escuro); }
+
+.sobre__frase {
+  font-family: var(--fonte-titulo);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--cor-marinho);
+  border-left: 3px solid var(--cor-dourado);
+  padding-left: var(--espaco-sm);
+}
+
+.servicos { display: grid; gap: var(--espaco-md); }
+.servico {
+  display: flex;
+  flex-direction: column;
+  background: var(--cor-branco);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  border-top: 4px solid var(--cor-dourado);
+  padding: var(--espaco-lg) var(--espaco-md) var(--espaco-md);
+}
+.servico__icone { width: 2.5rem; height: 2.5rem; fill: var(--cor-dourado-texto); margin-bottom: var(--espaco-sm); }
+.servico h3 { margin-bottom: 0.2rem; }
+.servico__subtitulo {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--cor-dourado-texto);
+}
+.servico__nota { font-size: var(--texto-pequeno); color: var(--cor-texto-suave); }
+.servico .botao { margin-top: auto; align-self: flex-start; }
+
+@media (min-width: 760px) {
+  .servicos { grid-template-columns: repeat(2, 1fr); }
+}

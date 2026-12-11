@@ -8,7 +8,7 @@ O questionário **não fica no site**: depois de cada palestra, o Ricardo envia 
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | Página com todas as seções (Início, Sobre, Método, Palestras e empresas, Contato, Rodapé) |
+| `index.html` | Página com todas as seções (Início, Sobre, Atendimento, Método, Palestras e empresas, Contato, Rodapé) |
 | `404.html` | Página mostrada quando alguém abre um endereço que não existe |
 | `js/config.js` | **WhatsApp, Instagram e e-mail** |
 | `css/variaveis.css` | **Cores e fontes** |
@@ -30,7 +30,7 @@ Select-String -Path *.html, js\*.js -Pattern "TODO"
 ```
 
 - [ ] Número do **CRP** (seção Sobre e rodapé). A divulgação de serviços de psicólogo deve trazer nome e número de registro.
-- [ ] WhatsApp, Instagram e e-mail em `js/config.js`.
+- [ ] Instagram e e-mail em `js/config.js` (o WhatsApp já está configurado).
 - [ ] Confirmar se a empresa recebe só resultados do grupo (médias), sem identificar pessoas.
 - [ ] Revisar o aviso de privacidade (LGPD) do rodapé.
 - [ ] Temas e formatos das palestras; formação e experiência do Ricardo (opcional).
