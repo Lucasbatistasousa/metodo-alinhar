@@ -67,11 +67,13 @@ Na aba Respostas, a coluna A é a data/hora, as 84 respostas ocupam **B até CG*
 Fórmulas da aba Resultados, linha 2, no padrão de uma planilha em português (com `;`):
 
 ```
-Soma da letra A:   =SE($A2="";"";SOMARPRODUTO(VALOR(ESQUERDA(Respostas!B2:M2;1))))
+Data:              =SE(ÍNDICE(Respostas!$A:$A;LIN())="";"";ÍNDICE(Respostas!$A:$A;LIN()))
+Soma da letra A:   =SE($A2="";"";SOMARPRODUTO(VALOR(ESQUERDA(ÍNDICE(Respostas!$B:$M;LIN();0);1))))
 Faixa:             =SE(B2="";"";SES(B2<=12;"Crítico";B2<=24;"Alto desalinhamento";B2<=36;"Instável";VERDADEIRO;"Alinhado"))
 Menor área:        =SE(B2="";"";ÍNDICE($B$1:$H$1;1;CORRESP(MÍNIMO(B2:H2);B2:H2;0)))
 ```
 
+- **Por que `ÍNDICE(...;LIN())` e não `Respostas!B2:M2`?** A cada resposta, o Forms *insere* uma linha na aba Respostas, e uma referência direta como `Respostas!A2` "escorrega" sozinha para `A3`, deixando a linha 2 dos Resultados vazia. `ÍNDICE` sobre a coluna inteira com `LIN()` sempre lê a mesma linha.
 - `ESQUERDA(...;1)` pega o primeiro caractere da resposta ("3 - Frequentemente" → "3"), e `VALOR` transforma em número. Por isso as colunas da grade **precisam começar com o número** (`0 - Nunca`, `1 - Raramente`…).
 - Na aba Resumo, a média de cada letra é `=SE($B$2<5;"Poucas respostas";ARRED(MÉDIA(Resultados!B2:B501);1))`.
 

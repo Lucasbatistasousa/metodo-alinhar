@@ -274,21 +274,25 @@ function montarResultados_(planilha) {
   titulos.push('Menor área', 'Nome', 'WhatsApp');
   aba.getRange(1, 1, 1, titulos.length).setValues([titulos]).setFontWeight('bold');
 
+  // Importante: o Forms INSERE uma linha nova na aba Respostas a cada resposta,
+  // e isso faria referências como Respostas!A2 "escorregarem" para A3.
+  // Por isso as fórmulas leem colunas inteiras com INDEX(...; ROW()), que
+  // sempre pega a mesma linha desta aba.
   var formulas = [];
   for (var r = 2; r <= LINHAS + 1; r++) {
-    var linha = ['=IF(Respostas!A' + r + '="","",Respostas!A' + r + ')'];
+    var linha = ['=IF(INDEX(Respostas!$A:$A,ROW())="","",INDEX(Respostas!$A:$A,ROW()))'];
     COLUNAS.forEach(function (c) {
       var p = c.split(':');
-      linha.push('=IF($A' + r + '="","",SUMPRODUCT(VALUE(LEFT(Respostas!' +
-        p[0] + r + ':' + p[1] + r + ',1))))');
+      linha.push('=IF($A' + r + '="","",SUMPRODUCT(VALUE(LEFT(INDEX(Respostas!$' +
+        p[0] + ':$' + p[1] + ',ROW(),0),1))))');
     });
     letrasCol.forEach(function (c) {
       linha.push('=IF(' + c + r + '="","",' + faixa_(c + r) + ')');
     });
     linha.push('=IF(B' + r + '="","",INDEX($B$1:$H$1,1,MATCH(MIN(B' + r + ':H' + r +
       '),B' + r + ':H' + r + ',0)))');
-    linha.push('=IF($A' + r + '="","",Respostas!CH' + r + '&"")');
-    linha.push('=IF($A' + r + '="","",Respostas!CI' + r + '&"")');
+    linha.push('=IF($A' + r + '="","",INDEX(Respostas!$CH:$CH,ROW())&"")');
+    linha.push('=IF($A' + r + '="","",INDEX(Respostas!$CI:$CI,ROW())&"")');
     formulas.push(linha);
   }
   aba.getRange(2, 1, LINHAS, titulos.length).setFormulas(
