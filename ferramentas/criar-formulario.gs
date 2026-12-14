@@ -1,21 +1,23 @@
 /**
- * MÉTODO A.L.I.N.H.A.R — cria o questionário de UMA empresa no Google Forms
+ * MÉTODO A.L.I.N.H.A.R — Painel para criar o questionário de cada empresa
  * ----------------------------------------------------------------
- * Cada empresa tem o seu formulário e a sua planilha. Cada vez que rodar,
- * o script cria, numa pasta do Google Drive com o nome da empresa:
- *   - o formulário com as 84 afirmações;
+ * Cada empresa tem o seu formulário e a sua planilha. Para cada empresa,
+ * o script cria uma pasta no Google Drive com:
+ *   - o formulário com as 84 afirmações (e nome/WhatsApp opcionais no fim);
  *   - a planilha de respostas, já com as abas "Resultados" (pontuação de
  *     cada pessoa) e "Resumo" (médias do grupo, que é o que a empresa recebe).
  *
- * Como usar (logado na conta Google do Ricardo):
- *   1. Na primeira vez: abra https://script.google.com, clique em
- *      "Novo projeto", apague o conteúdo e cole este arquivo inteiro.
- *      Nas próximas vezes, é só abrir o mesmo projeto.
- *   2. Troque o nome em EMPRESA, logo abaixo, e salve (Ctrl+S).
- *   3. Escolha a função "criarFormularioEmpresa" e clique em "Executar".
- *      Na primeira vez, o Google pede autorização: aceite.
- *   4. Abra "Registro de execução" para ver os links: o do formulário
- *      (para editar), o link para os participantes e o da planilha.
+ * INSTALAÇÃO (uma vez só, logado na conta Google do Ricardo):
+ *   1. Crie uma planilha nova no Google Planilhas e dê o nome "Painel ALINHAR".
+ *   2. Menu Extensões → Apps Script.
+ *   3. Apague o conteúdo que vem pronto, cole este arquivo inteiro e salve (Ctrl+S).
+ *   4. Volte para a planilha e recarregue a página (F5).
+ *      Aparece o menu "ALINHAR" ao lado de "Ajuda".
+ *
+ * USO (para cada empresa):
+ *   ALINHAR → Criar formulário de empresa → digite o nome → OK.
+ *   Na primeira vez, o Google pede autorização: aceite.
+ *   Os links ficam na aba "Empresas" do painel.
  *
  * Perguntas: "Protocolo Único" do documento do método (84 afirmações,
  * 12 por letra). Todas são positivas: quanto MAIOR a nota, MAIS alinhado.
@@ -23,7 +25,8 @@
  * CH = Nome e CI = WhatsApp (opcionais, para devolutiva individual).
  */
 
-// >>> TROQUE AQUI antes de cada empresa <<<
+// Só para quem roda pelo editor, sem o painel: troque o nome e execute
+// "criarFormularioEmpresa".
 var EMPRESA = 'Nome da empresa';
 
 // E-mail para pedidos de exclusão de dados (aparece no formulário).
@@ -156,16 +159,86 @@ var LETRAS = [
   }
 ];
 
+// ---------- Painel (menu na planilha) ----------
+
+// Cria o menu "ALINHAR" quando a planilha do painel é aberta.
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('ALINHAR')
+    .addItem('Criar formulário de empresa', 'criarPeloPainel')
+    .addToUi();
+}
+
+function criarPeloPainel() {
+  var ui = SpreadsheetApp.getUi();
+  var resposta = ui.prompt('Novo formulário',
+    'Nome da empresa (ou "Atendimento individual"):', ui.ButtonSet.OK_CANCEL);
+  if (resposta.getSelectedButton() !== ui.Button.OK) return;
+  var nome = resposta.getResponseText().trim();
+  if (!nome) {
+    ui.alert('Digite o nome da empresa.');
+    return;
+  }
+
+  var painel = SpreadsheetApp.getActiveSpreadsheet();
+  var aba = abaEmpresas_(painel);
+  var jaExiste = aba.getLastRow() > 1 && aba.getRange(2, 1, aba.getLastRow() - 1, 1).getValues()
+    .some(function (linha) { return String(linha[0]).toLowerCase() === nome.toLowerCase(); });
+  if (jaExiste && ui.alert('Já existe um formulário para "' + nome + '"',
+      'Quer criar outro mesmo assim?', ui.ButtonSet.YES_NO) !== ui.Button.YES) {
+    return;
+  }
+
+  painel.toast('Criando o formulário de ' + nome + '... (leva uns 30 segundos)', 'ALINHAR', -1);
+  var r = criarFormulario_(nome);
+  aba.appendRow([nome, new Date(), r.linkParticipantes, r.planilha, r.editarFormulario, r.pasta]);
+  painel.toast('Pronto!', 'ALINHAR', 3);
+
+  ui.alert('Formulário criado: ' + nome,
+    'Link para enviar aos participantes:\n' + r.linkParticipantes + '\n\n' +
+    'Todos os links (formulário, planilha de respostas e pasta) ficaram ' +
+    'na aba "Empresas" deste painel.', ui.ButtonSet.OK);
+}
+
+// Aba onde o painel guarda a lista de empresas e os links.
+function abaEmpresas_(painel) {
+  var aba = painel.getSheetByName('Empresas');
+  if (aba) return aba;
+  aba = painel.getSheets()[0];
+  if (aba.getLastRow() > 0) aba = painel.insertSheet('Empresas', 0);
+  else aba.setName('Empresas');
+  aba.getRange(1, 1, 1, 6).setValues([[
+    'Empresa', 'Criado em', 'Link para os participantes',
+    'Planilha de respostas', 'Editar formulário', 'Pasta no Drive'
+  ]]).setFontWeight('bold');
+  aba.setFrozenRows(1);
+  aba.setColumnWidth(1, 200);
+  aba.setColumnWidth(2, 130);
+  aba.getRange('B:B').setNumberFormat('dd/mm/yyyy hh:mm');
+  return aba;
+}
+
+// ---------- Uso pelo editor (sem o painel) ----------
+
 function criarFormularioEmpresa() {
   if (!EMPRESA || EMPRESA === 'Nome da empresa') {
     throw new Error('Troque o nome da empresa na linha "var EMPRESA" antes de executar.');
   }
+  var r = criarFormulario_(EMPRESA);
+  Logger.log('Empresa: ' + EMPRESA);
+  Logger.log('Formulário (para editar): ' + r.editarFormulario);
+  Logger.log('Link para os participantes: ' + r.linkParticipantes);
+  Logger.log('Planilha de respostas: ' + r.planilha);
+}
 
-  var form = FormApp.create('Método A.L.I.N.H.A.R — ' + EMPRESA);
+// ---------- Criação do formulário e da planilha ----------
+
+function criarFormulario_(empresa) {
+  var form = FormApp.create('Método A.L.I.N.H.A.R — ' + empresa);
   form.setTitle('Método A.L.I.N.H.A.R — Mapeamento de alinhamento');
 
   form.setDescription(
-    EMPRESA + '\n\n' +
+    empresa + '\n\n' +
     'Este questionário é uma ferramenta de autoconhecimento do Método A.L.I.N.H.A.R, ' +
     'criado pelo psicólogo Ricardo Edivin Barreto (CRP 04/66272).\n\n' +
     'São 84 afirmações, divididas em 7 dimensões. Para cada uma, marque com que ' +
@@ -217,7 +290,7 @@ function criarFormularioEmpresa() {
     .setRequired(false);
 
   // Planilha de respostas
-  var planilha = SpreadsheetApp.create('Método A.L.I.N.H.A.R — ' + EMPRESA + ' — Respostas');
+  var planilha = SpreadsheetApp.create('Método A.L.I.N.H.A.R — ' + empresa + ' — Respostas');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, planilha.getId());
   SpreadsheetApp.flush();
   var abaVazia = null;
@@ -228,18 +301,20 @@ function criarFormularioEmpresa() {
 
   ajustarSeparador_(planilha);
   montarResultados_(planilha);
-  montarResumo_(planilha);
+  montarResumo_(planilha, empresa);
   if (abaVazia) planilha.deleteSheet(abaVazia);
 
   // Junta formulário e planilha numa pasta com o nome da empresa
-  var pasta = DriveApp.createFolder('Método A.L.I.N.H.A.R — ' + EMPRESA);
+  var pasta = DriveApp.createFolder('Método A.L.I.N.H.A.R — ' + empresa);
   DriveApp.getFileById(form.getId()).moveTo(pasta);
   DriveApp.getFileById(planilha.getId()).moveTo(pasta);
 
-  Logger.log('Empresa: ' + EMPRESA);
-  Logger.log('Formulário (para editar): ' + form.getEditUrl());
-  Logger.log('Link para os participantes: ' + form.getPublishedUrl());
-  Logger.log('Planilha de respostas: ' + planilha.getUrl());
+  return {
+    linkParticipantes: form.getPublishedUrl(),
+    editarFormulario: form.getEditUrl(),
+    planilha: planilha.getUrl(),
+    pasta: pasta.getUrl()
+  };
 }
 
 // Colunas de cada letra na aba Respostas (A = Data/hora; CH = Nome; CI = WhatsApp)
@@ -302,11 +377,11 @@ function montarResultados_(planilha) {
 }
 
 // Aba Resumo: médias do grupo, para a devolutiva à empresa.
-function montarResumo_(planilha) {
+function montarResumo_(planilha, empresa) {
   var aba = planilha.insertSheet('Resumo', 0);
   var fim = LINHAS + 1;
   aba.getRange('A1:B2').setValues([
-    ['Empresa', EMPRESA],
+    ['Empresa', empresa],
     ['Respostas', '']
   ]);
   aba.getRange('B2').setFormula(f_('=COUNT(Resultados!B2:B' + fim + ')'));
@@ -338,19 +413,21 @@ function montarResumo_(planilha) {
   aba.setColumnWidth(3, 170);
 }
 
-// Refaz as abas Resultados e Resumo de uma planilha já criada (por exemplo,
-// se alguém apagar uma delas sem querer). Cole o link da planilha abaixo,
-// troque EMPRESA para o nome certo e execute "refazerAbas".
+// Refaz as abas Resultados e Resumo de uma planilha de respostas já criada
+// (por exemplo, se alguém apagar uma delas sem querer). Cole o link da
+// planilha abaixo e execute "refazerAbas" pelo editor.
 var LINK_PLANILHA = '';
 
 function refazerAbas() {
   var planilha = SpreadsheetApp.openByUrl(LINK_PLANILHA);
+  var resumo = planilha.getSheetByName('Resumo');
+  var empresa = resumo ? resumo.getRange('B1').getValue() : planilha.getName();
   ['Resultados', 'Resumo'].forEach(function (nome) {
     var aba = planilha.getSheetByName(nome);
     if (aba) planilha.deleteSheet(aba);
   });
   ajustarSeparador_(planilha);
   montarResultados_(planilha);
-  montarResumo_(planilha);
+  montarResumo_(planilha, empresa);
   Logger.log('Abas refeitas em: ' + planilha.getUrl());
 }
