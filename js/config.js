@@ -12,9 +12,9 @@ window.ALINHAR_CONFIG = {
     whatsapp: "5534991280640",
     // Mensagem que já aparece escrita quando a pessoa abre o WhatsApp
     whatsappMensagem: "Olá, Ricardo! Vim pelo site e quero saber mais sobre o Método ALINHAR.",
-    // TODO: usuário do Instagram, sem o @
-    instagram: "usuario_instagram",
-    // TODO: e-mail de contato (também usado no aviso de privacidade)
-    email: "contato@exemplo.com.br"
+    // Usuário do Instagram, sem o @
+    instagram: "ricardobarretopsicolo",
+    // E-mail de contato (também usado no aviso de privacidade)
+    email: "ricardo.psicologonr1@gmail.com"
   }
 };
