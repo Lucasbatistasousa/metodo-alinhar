@@ -2,7 +2,7 @@
 
 O site é feito só com HTML, CSS e JavaScript. Não precisa instalar nada nem "compilar": o que está na pasta é exatamente o que vai para o ar.
 
-O questionário **não fica no site**: depois de cada palestra, o Ricardo envia o link do Google Forms direto aos participantes. A pontuação está explicada no [PLANILHA.md](PLANILHA.md).
+O questionário **não fica no site**: depois de cada palestra, o Ricardo envia o link do Google Forms direto aos participantes. Cada empresa tem o seu formulário e a sua planilha, criados pelo script [ferramentas/criar-formulario.gs](ferramentas/criar-formulario.gs). O passo a passo e a pontuação estão no [PLANILHA.md](PLANILHA.md).
 
 ## Arquivos
 

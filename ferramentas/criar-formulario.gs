@@ -1,23 +1,32 @@
 /**
- * MÉTODO A.L.I.N.H.A.R — cria o questionário no Google Forms
+ * MÉTODO A.L.I.N.H.A.R — cria o questionário de UMA empresa no Google Forms
  * ----------------------------------------------------------------
- * Como usar (uma vez só, logado na conta Google do Ricardo):
- *   1. Abra https://script.google.com e clique em "Novo projeto".
- *   2. Apague o conteúdo que vem pronto e cole este arquivo inteiro.
- *   3. Na lista de funções lá em cima, escolha "criarFormularioAlinhar"
- *      e clique em "Executar". Autorize o acesso quando o Google pedir.
- *   4. Abra "Registro de execução": aparecem os links do formulário
- *      (edição e resposta) e da planilha de respostas.
+ * Cada empresa tem o seu formulário e a sua planilha. Cada vez que rodar,
+ * o script cria, numa pasta do Google Drive com o nome da empresa:
+ *   - o formulário com as 84 afirmações;
+ *   - a planilha de respostas, já com as abas "Resultados" (pontuação de
+ *     cada pessoa) e "Resumo" (médias do grupo, que é o que a empresa recebe).
+ *
+ * Como usar (logado na conta Google do Ricardo):
+ *   1. Na primeira vez: abra https://script.google.com, clique em
+ *      "Novo projeto", apague o conteúdo e cole este arquivo inteiro.
+ *      Nas próximas vezes, é só abrir o mesmo projeto.
+ *   2. Troque o nome em EMPRESA, logo abaixo, e salve (Ctrl+S).
+ *   3. Escolha a função "criarFormularioEmpresa" e clique em "Executar".
+ *      Na primeira vez, o Google pede autorização: aceite.
+ *   4. Abra "Registro de execução" para ver os links: o do formulário
+ *      (para editar), o link para os participantes e o da planilha.
  *
  * Perguntas: "Protocolo Único" do documento do método (84 afirmações,
  * 12 por letra). Todas são positivas: quanto MAIOR a nota, MAIS alinhado.
- * A ordem das colunas na planilha bate com o PLANILHA.md
- * (A = Data/hora, B = Empresa, C:CH = as 84 afirmações).
+ * Colunas da aba Respostas: A = Data/hora, B:CG = as 84 afirmações.
  */
 
-// Edite esta lista com os nomes das empresas antes de cada palestra
-// (ou depois, direto no Forms). A primeira opção serve para atendimento individual.
-var EMPRESAS = ['Atendimento individual', 'Empresa exemplo 1', 'Empresa exemplo 2'];
+// >>> TROQUE AQUI antes de cada empresa <<<
+var EMPRESA = 'Nome da empresa';
+
+// Abaixo de quantas respostas o Resumo não mostra médias (protege o anonimato).
+var MINIMO_RESPOSTAS = 5;
 
 var ESCALA = ['0 - Nunca', '1 - Raramente', '2 - Às vezes', '3 - Frequentemente', '4 - Sempre'];
 
@@ -143,10 +152,16 @@ var LETRAS = [
   }
 ];
 
-function criarFormularioAlinhar() {
-  var form = FormApp.create('Método A.L.I.N.H.A.R — Mapeamento de alinhamento');
+function criarFormularioEmpresa() {
+  if (!EMPRESA || EMPRESA === 'Nome da empresa') {
+    throw new Error('Troque o nome da empresa na linha "var EMPRESA" antes de executar.');
+  }
+
+  var form = FormApp.create('Método A.L.I.N.H.A.R — ' + EMPRESA);
+  form.setTitle('Método A.L.I.N.H.A.R — Mapeamento de alinhamento');
 
   form.setDescription(
+    EMPRESA + '\n\n' +
     'Este questionário é uma ferramenta de autoconhecimento do Método A.L.I.N.H.A.R, ' +
     'criado pelo psicólogo Ricardo Edivin Barreto (CRP 04/66272).\n\n' +
     'São 84 afirmações, divididas em 7 dimensões. Para cada uma, marque com que ' +
@@ -157,7 +172,7 @@ function criarFormularioAlinhar() {
     'Importante: este mapeamento não tem validação científica e não substitui uma ' +
     'avaliação psicológica. Não pedimos seu nome nem seu e-mail.'
     // TODO: depois de confirmar com o Ricardo, acrescentar:
-    // 'Quando aplicado em empresas, a empresa recebe apenas resultados do grupo (médias), sem identificar ninguém.'
+    // ' A empresa recebe apenas resultados do grupo (médias), sem identificar ninguém.'
   );
   form.setCollectEmail(false);
   form.setLimitOneResponsePerUser(false); // não exige login no Google
@@ -168,40 +183,115 @@ function criarFormularioAlinhar() {
     'Se quiser conversar sobre o resultado, fale com o Ricardo pelo WhatsApp (34) 99128-0640.'
   );
 
-  // Coluna B da planilha: empresa (ou atendimento individual)
-  form.addListItem()
-    .setTitle('Empresa')
-    .setHelpText('Escolha a empresa em que você participou da palestra.')
-    .setChoiceValues(EMPRESAS)
-    .setRequired(true);
-
   // Uma seção por letra, cada uma com uma grade de 12 afirmações
   LETRAS.forEach(function (letra, i) {
-    form.addPageBreakItem()
-      .setTitle(letra.titulo)
-      .setHelpText('Parte ' + (i + 1) + ' de 7. ' +
-        '0 = Nunca · 1 = Raramente · 2 = Às vezes · 3 = Frequentemente · 4 = Sempre');
-
+    if (i > 0) form.addPageBreakItem().setTitle(letra.titulo);
     form.addGridItem()
       .setTitle(letra.titulo)
+      .setHelpText('Parte ' + (i + 1) + ' de 7. ' +
+        '0 = Nunca · 1 = Raramente · 2 = Às vezes · 3 = Frequentemente · 4 = Sempre')
       .setRows(letra.itens)
       .setColumns(ESCALA)
       .setRequired(true); // exige uma resposta em cada linha
   });
 
-  // Planilha de respostas, com a aba já chamada "Respostas" (como no PLANILHA.md)
-  var planilha = SpreadsheetApp.create('Método A.L.I.N.H.A.R — Respostas');
+  // Planilha de respostas
+  var planilha = SpreadsheetApp.create('Método A.L.I.N.H.A.R — ' + EMPRESA + ' — Respostas');
   form.setDestination(FormApp.DestinationType.SPREADSHEET, planilha.getId());
   SpreadsheetApp.flush();
+  var abaVazia = null;
   planilha.getSheets().forEach(function (aba) {
-    if (aba.getFormUrl()) {
-      aba.setName('Respostas');
-    } else if (planilha.getSheets().length > 1) {
-      planilha.deleteSheet(aba); // remove a "Página1" vazia
-    }
+    if (aba.getFormUrl()) aba.setName('Respostas');
+    else abaVazia = aba;
   });
 
+  montarResultados(planilha);
+  montarResumo(planilha);
+  if (abaVazia) planilha.deleteSheet(abaVazia);
+
+  // Junta formulário e planilha numa pasta com o nome da empresa
+  var pasta = DriveApp.createFolder('Método A.L.I.N.H.A.R — ' + EMPRESA);
+  DriveApp.getFileById(form.getId()).moveTo(pasta);
+  DriveApp.getFileById(planilha.getId()).moveTo(pasta);
+
+  Logger.log('Empresa: ' + EMPRESA);
   Logger.log('Formulário (para editar): ' + form.getEditUrl());
   Logger.log('Link para os participantes: ' + form.getPublishedUrl());
   Logger.log('Planilha de respostas: ' + planilha.getUrl());
+}
+
+// Colunas de cada letra na aba Respostas (A = Data/hora)
+var COLUNAS = ['B:M', 'N:Y', 'Z:AK', 'AL:AW', 'AX:BI', 'BJ:BU', 'BV:CG'];
+var LINHAS = 500; // quantas respostas a aba Resultados comporta
+
+function faixa(ref) {
+  return 'IFS(' + ref + '<=12,"Crítico",' + ref + '<=24,"Alto desalinhamento",' +
+    ref + '<=36,"Instável",TRUE,"Alinhado")';
+}
+
+// Aba Resultados: uma linha por pessoa, com a soma de cada letra (0 a 48),
+// a faixa de cada letra e a letra com menor pontuação.
+function montarResultados(planilha) {
+  var aba = planilha.insertSheet('Resultados');
+  var letrasCol = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  var titulos = ['Data'];
+  LETRAS.forEach(function (l) { titulos.push(l.titulo); });
+  LETRAS.forEach(function (l) { titulos.push('Faixa ' + l.titulo.split(' — ')[1]); });
+  titulos.push('Menor área');
+  aba.getRange(1, 1, 1, titulos.length).setValues([titulos]).setFontWeight('bold');
+
+  var formulas = [];
+  for (var r = 2; r <= LINHAS + 1; r++) {
+    var linha = ['=IF(Respostas!A' + r + '="","",Respostas!A' + r + ')'];
+    COLUNAS.forEach(function (c) {
+      var p = c.split(':');
+      linha.push('=IF($A' + r + '="","",SUMPRODUCT(VALUE(LEFT(Respostas!' +
+        p[0] + r + ':' + p[1] + r + ',1))))');
+    });
+    letrasCol.forEach(function (c) {
+      linha.push('=IF(' + c + r + '="","",' + faixa(c + r) + ')');
+    });
+    linha.push('=IF(B' + r + '="","",INDEX($B$1:$H$1,1,MATCH(MIN(B' + r + ':H' + r +
+      '),B' + r + ':H' + r + ',0)))');
+    formulas.push(linha);
+  }
+  aba.getRange(2, 1, LINHAS, titulos.length).setFormulas(formulas);
+  aba.setFrozenRows(1);
+  aba.getRange(2, 1, LINHAS, 1).setNumberFormat('dd/mm/yyyy hh:mm');
+}
+
+// Aba Resumo: médias do grupo, para a devolutiva à empresa.
+function montarResumo(planilha) {
+  var aba = planilha.insertSheet('Resumo', 0);
+  var fim = LINHAS + 1;
+  aba.getRange('A1:B2').setValues([
+    ['Empresa', EMPRESA],
+    ['Respostas', '']
+  ]);
+  aba.getRange('B2').setFormula('=COUNT(Resultados!B2:B' + fim + ')');
+  aba.getRange('A4:C4').setValues([['Dimensão', 'Média (0 a 48)', 'Faixa']]);
+
+  var letrasCol = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  var linhas = LETRAS.map(function (l, i) {
+    var r = 5 + i;
+    return [
+      l.titulo,
+      '=IF($B$2<' + MINIMO_RESPOSTAS + ',"Poucas respostas",ROUND(AVERAGE(Resultados!' +
+        letrasCol[i] + '2:' + letrasCol[i] + fim + '),1))',
+      '=IF(ISNUMBER(B' + r + '),' + faixa('B' + r) + ',"")'
+    ];
+  });
+  aba.getRange(5, 1, 7, 3).setFormulas(linhas);
+  aba.getRange('A13:B13').setValues([['Menor área do grupo', '']]);
+  aba.getRange('B13').setFormula(
+    '=IF(COUNT(B5:B11)=0,"",INDEX(A5:A11,MATCH(MIN(B5:B11),B5:B11,0)))');
+  aba.getRange('A15').setValue(
+    'Médias só aparecem com ' + MINIMO_RESPOSTAS + ' respostas ou mais, para ninguém ser identificado. ' +
+    'Para a empresa, envie só esta aba (Arquivo → Baixar → PDF), nunca as respostas individuais.');
+  aba.getRange('A1:A2').setFontWeight('bold');
+  aba.getRange('A4:C4').setFontWeight('bold');
+  aba.getRange('A13').setFontWeight('bold');
+  aba.setColumnWidth(1, 240);
+  aba.setColumnWidth(2, 150);
+  aba.setColumnWidth(3, 170);
 }
