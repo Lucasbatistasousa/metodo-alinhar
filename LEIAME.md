@@ -31,7 +31,6 @@ Select-String -Path *.html, js\*.js -Pattern "TODO"
 
 - [ ] Número do **CRP** (seção Sobre e rodapé). A divulgação de serviços de psicólogo deve trazer nome e número de registro.
 - [ ] Instagram e e-mail em `js/config.js` (o WhatsApp já está configurado).
-- [ ] Confirmar se a empresa recebe só resultados do grupo (médias), sem identificar pessoas.
 - [ ] Revisar o aviso de privacidade (LGPD) do rodapé.
 - [ ] Temas e formatos das palestras; formação e experiência do Ricardo (opcional).
 - [ ] Logo em boa qualidade: hoje o emblema foi recortado do cartaz. O ideal é um PNG com fundo transparente ou SVG.

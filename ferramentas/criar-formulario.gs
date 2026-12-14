@@ -19,11 +19,15 @@
  *
  * Perguntas: "Protocolo Único" do documento do método (84 afirmações,
  * 12 por letra). Todas são positivas: quanto MAIOR a nota, MAIS alinhado.
- * Colunas da aba Respostas: A = Data/hora, B:CG = as 84 afirmações.
+ * Colunas da aba Respostas: A = Data/hora, B:CG = as 84 afirmações,
+ * CH = Nome e CI = WhatsApp (opcionais, para devolutiva individual).
  */
 
 // >>> TROQUE AQUI antes de cada empresa <<<
 var EMPRESA = 'Nome da empresa';
+
+// E-mail para pedidos de exclusão de dados (aparece no formulário).
+var EMAIL_CONTATO = 'ricardo.psicologonr1@gmail.com';
 
 // Abaixo de quantas respostas o Resumo não mostra médias (protege o anonimato).
 var MINIMO_RESPOSTAS = 5;
@@ -170,9 +174,10 @@ function criarFormularioEmpresa() {
     'Não existe resposta certa ou errada: responda com sinceridade, pensando no seu dia a dia. ' +
     'Leva cerca de 10 minutos.\n\n' +
     'Importante: este mapeamento não tem validação científica e não substitui uma ' +
-    'avaliação psicológica. Não pedimos seu nome nem seu e-mail.'
-    // TODO: depois de confirmar com o Ricardo, acrescentar:
-    // ' A empresa recebe apenas resultados do grupo (médias), sem identificar ninguém.'
+    'avaliação psicológica.\n\n' +
+    'Privacidade: a empresa recebe apenas as médias do grupo, nunca as respostas de uma pessoa. ' +
+    'No final, você pode deixar nome e WhatsApp, se quiser uma devolutiva individual com o Ricardo. ' +
+    'Isso é opcional: sem eles, sua resposta é anônima.'
   );
   form.setCollectEmail(false);
   form.setLimitOneResponsePerUser(false); // não exige login no Google
@@ -194,6 +199,22 @@ function criarFormularioEmpresa() {
       .setColumns(ESCALA)
       .setRequired(true); // exige uma resposta em cada linha
   });
+
+  // Última parte, opcional: contato para devolutiva individual.
+  // Fica depois das afirmações para não mudar as colunas B:CG da planilha.
+  form.addPageBreakItem()
+    .setTitle('Devolutiva individual (opcional)')
+    .setHelpText(
+      'Se quiser conversar com o Ricardo sobre o seu resultado, deixe seu nome e WhatsApp. ' +
+      'Se preferir ficar anônimo, deixe em branco e clique em Enviar.\n\n' +
+      'Ao preencher, você autoriza o psicólogo Ricardo Edivin Barreto a usar suas respostas ' +
+      'para entrar em contato e fazer sua devolutiva individual. Esses dados não são ' +
+      'repassados à empresa. Para pedir a exclusão, escreva para ' + EMAIL_CONTATO + '.');
+  form.addTextItem().setTitle('Nome').setRequired(false);
+  form.addTextItem()
+    .setTitle('WhatsApp')
+    .setHelpText('Com DDD. Exemplo: (34) 99999-9999')
+    .setRequired(false);
 
   // Planilha de respostas
   var planilha = SpreadsheetApp.create('Método A.L.I.N.H.A.R — ' + EMPRESA + ' — Respostas');
@@ -221,7 +242,7 @@ function criarFormularioEmpresa() {
   Logger.log('Planilha de respostas: ' + planilha.getUrl());
 }
 
-// Colunas de cada letra na aba Respostas (A = Data/hora)
+// Colunas de cada letra na aba Respostas (A = Data/hora; CH = Nome; CI = WhatsApp)
 var COLUNAS = ['B:M', 'N:Y', 'Z:AK', 'AL:AW', 'AX:BI', 'BJ:BU', 'BV:CG'];
 var LINHAS = 500; // quantas respostas a aba Resultados comporta
 
@@ -250,7 +271,7 @@ function montarResultados_(planilha) {
   var titulos = ['Data'];
   LETRAS.forEach(function (l) { titulos.push(l.titulo); });
   LETRAS.forEach(function (l) { titulos.push('Faixa ' + l.titulo.split(' — ')[1]); });
-  titulos.push('Menor área');
+  titulos.push('Menor área', 'Nome', 'WhatsApp');
   aba.getRange(1, 1, 1, titulos.length).setValues([titulos]).setFontWeight('bold');
 
   var formulas = [];
@@ -266,6 +287,8 @@ function montarResultados_(planilha) {
     });
     linha.push('=IF(B' + r + '="","",INDEX($B$1:$H$1,1,MATCH(MIN(B' + r + ':H' + r +
       '),B' + r + ':H' + r + ',0)))');
+    linha.push('=IF($A' + r + '="","",Respostas!CH' + r + '&"")');
+    linha.push('=IF($A' + r + '="","",Respostas!CI' + r + '&"")');
     formulas.push(linha);
   }
   aba.getRange(2, 1, LINHAS, titulos.length).setFormulas(
@@ -301,7 +324,8 @@ function montarResumo_(planilha) {
     f_('=IF(COUNT(B5:B11)=0,"",INDEX(A5:A11,MATCH(MIN(B5:B11),B5:B11,0)))'));
   aba.getRange('A15').setValue(
     'Médias só aparecem com ' + MINIMO_RESPOSTAS + ' respostas ou mais, para ninguém ser identificado. ' +
-    'Para a empresa, envie só esta aba (Arquivo → Baixar → PDF), nunca as respostas individuais.');
+    'Para a empresa, envie só esta aba (Arquivo → Baixar → PDF), nunca as respostas individuais ' +
+    'nem os nomes e WhatsApp da aba Resultados.');
   aba.getRange('A1:A2').setFontWeight('bold');
   aba.getRange('A4:C4').setFontWeight('bold');
   aba.getRange('A13').setFontWeight('bold');

@@ -22,9 +22,9 @@ O script cria uma pasta no Google Drive com o nome da empresa, e dentro dela:
 
 | Arquivo / aba | O que tem |
 |---|---|
-| **Formulário** | Texto de abertura + 7 partes (uma por letra), cada uma com uma grade de 12 afirmações e a escala de 0 a 4. Todas as linhas são obrigatórias. Não pede nome nem e-mail. |
+| **Formulário** | Texto de abertura + 7 partes (uma por letra), cada uma com uma grade de 12 afirmações e a escala de 0 a 4. Todas as linhas são obrigatórias. No fim, uma parte **opcional** com nome e WhatsApp, para quem quiser devolutiva individual. |
 | Planilha → **Resumo** | Número de respostas, média do grupo em cada letra, faixa de cada média e a menor área do grupo. É **o que a empresa recebe**. |
-| Planilha → **Resultados** | Uma linha por pessoa: soma de cada letra (0 a 48), faixa de cada letra e menor área. Para uso do Ricardo. |
+| Planilha → **Resultados** | Uma linha por pessoa: soma de cada letra (0 a 48), faixa de cada letra, menor área e, se a pessoa preencheu, nome e WhatsApp. **Só para o Ricardo.** |
 | Planilha → **Respostas** | Criada pelo Forms. **Ninguém mexe aqui.** |
 
 > Para atendimento individual, rode o script com `EMPRESA = 'Atendimento individual'` (ou o nome que preferir) e use sempre o mesmo formulário.
@@ -52,7 +52,7 @@ A letra com **menor** pontuação é a área principal de atenção. As 84 afirm
 
 ## O que as fórmulas fazem (para conferir ou refazer à mão)
 
-Na aba Respostas, a coluna A é a data/hora e as 84 respostas ocupam **B até CG**, de 12 em 12:
+Na aba Respostas, a coluna A é a data/hora, as 84 respostas ocupam **B até CG**, de 12 em 12, e depois vêm **CH (Nome)** e **CI (WhatsApp)**, que podem ficar em branco:
 
 | Letra | Dimensão | Colunas |
 |---|---|---|
@@ -84,6 +84,7 @@ Hoje nenhuma precisa ser invertida. Se um dia alguma for reescrita no negativo (
 ## Cuidados
 
 - **Mínimo de 5 respostas:** abaixo disso, o Resumo mostra "Poucas respostas" em vez das médias, para ninguém ser identificado. O número fica em `MINIMO_RESPOSTAS`, no começo do script.
+- **Nome e WhatsApp são dados pessoais.** Use só para a devolutiva individual, não repasse à empresa e apague quando a pessoa pedir (ou quando não forem mais necessários).
 - **Para a empresa, mande só a aba Resumo** (Arquivo → Baixar → PDF, com só essa aba selecionada). Nunca compartilhe a planilha com as respostas individuais.
 - **Não edite, ordene nem apague linhas na aba Respostas.** Para analisar, use as outras abas.
 - **Não acrescente perguntas antes das afirmações** (ex.: setor, idade): as colunas mudam de lugar e as fórmulas passam a somar errado.
