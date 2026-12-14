@@ -205,6 +205,7 @@ function criarFormularioEmpresa() {
     else abaVazia = aba;
   });
 
+  ajustarSeparador(planilha);
   montarResultados(planilha);
   montarResumo(planilha);
   if (abaVazia) planilha.deleteSheet(abaVazia);
@@ -223,6 +224,16 @@ function criarFormularioEmpresa() {
 // Colunas de cada letra na aba Respostas (A = Data/hora)
 var COLUNAS = ['B:M', 'N:Y', 'Z:AK', 'AL:AW', 'AX:BI', 'BJ:BU', 'BV:CG'];
 var LINHAS = 500; // quantas respostas a aba Resultados comporta
+
+// Separador de argumentos das fórmulas: planilhas em português usam ";",
+// em inglês usam ",". As fórmulas abaixo são escritas com "," e convertidas aqui.
+var SEP = ',';
+function ajustarSeparador(planilha) {
+  SEP = /^(en|ja|zh|ko|th|he)/.test(planilha.getSpreadsheetLocale()) ? ',' : ';';
+}
+function f(formula) {
+  return formula.replace(/,/g, SEP); // nenhuma fórmula tem vírgula dentro de texto
+}
 
 function faixa(ref) {
   return 'IFS(' + ref + '<=12,"Crítico",' + ref + '<=24,"Alto desalinhamento",' +
@@ -255,7 +266,8 @@ function montarResultados(planilha) {
       '),B' + r + ':H' + r + ',0)))');
     formulas.push(linha);
   }
-  aba.getRange(2, 1, LINHAS, titulos.length).setFormulas(formulas);
+  aba.getRange(2, 1, LINHAS, titulos.length).setFormulas(
+    formulas.map(function (linha) { return linha.map(f); }));
   aba.setFrozenRows(1);
   aba.getRange(2, 1, LINHAS, 1).setNumberFormat('dd/mm/yyyy hh:mm');
 }
@@ -268,23 +280,23 @@ function montarResumo(planilha) {
     ['Empresa', EMPRESA],
     ['Respostas', '']
   ]);
-  aba.getRange('B2').setFormula('=COUNT(Resultados!B2:B' + fim + ')');
+  aba.getRange('B2').setFormula(f('=COUNT(Resultados!B2:B' + fim + ')'));
   aba.getRange('A4:C4').setValues([['Dimensão', 'Média (0 a 48)', 'Faixa']]);
 
   var letrasCol = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  aba.getRange(5, 1, 7, 1).setValues(LETRAS.map(function (l) { return [l.titulo]; }));
   var linhas = LETRAS.map(function (l, i) {
     var r = 5 + i;
     return [
-      l.titulo,
       '=IF($B$2<' + MINIMO_RESPOSTAS + ',"Poucas respostas",ROUND(AVERAGE(Resultados!' +
         letrasCol[i] + '2:' + letrasCol[i] + fim + '),1))',
       '=IF(ISNUMBER(B' + r + '),' + faixa('B' + r) + ',"")'
-    ];
+    ].map(f);
   });
-  aba.getRange(5, 1, 7, 3).setFormulas(linhas);
+  aba.getRange(5, 2, 7, 2).setFormulas(linhas);
   aba.getRange('A13:B13').setValues([['Menor área do grupo', '']]);
   aba.getRange('B13').setFormula(
-    '=IF(COUNT(B5:B11)=0,"",INDEX(A5:A11,MATCH(MIN(B5:B11),B5:B11,0)))');
+    f('=IF(COUNT(B5:B11)=0,"",INDEX(A5:A11,MATCH(MIN(B5:B11),B5:B11,0)))'));
   aba.getRange('A15').setValue(
     'Médias só aparecem com ' + MINIMO_RESPOSTAS + ' respostas ou mais, para ninguém ser identificado. ' +
     'Para a empresa, envie só esta aba (Arquivo → Baixar → PDF), nunca as respostas individuais.');
@@ -294,4 +306,21 @@ function montarResumo(planilha) {
   aba.setColumnWidth(1, 240);
   aba.setColumnWidth(2, 150);
   aba.setColumnWidth(3, 170);
+}
+
+// Refaz as abas Resultados e Resumo de uma planilha já criada (por exemplo,
+// se alguém apagar uma delas sem querer). Cole o link da planilha abaixo,
+// troque EMPRESA para o nome certo e execute "refazerAbas".
+var LINK_PLANILHA = '';
+
+function refazerAbas() {
+  var planilha = SpreadsheetApp.openByUrl(LINK_PLANILHA);
+  ['Resultados', 'Resumo'].forEach(function (nome) {
+    var aba = planilha.getSheetByName(nome);
+    if (aba) planilha.deleteSheet(aba);
+  });
+  ajustarSeparador(planilha);
+  montarResultados(planilha);
+  montarResumo(planilha);
+  Logger.log('Abas refeitas em: ' + planilha.getUrl());
 }
