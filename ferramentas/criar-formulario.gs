@@ -205,9 +205,9 @@ function criarFormularioEmpresa() {
     else abaVazia = aba;
   });
 
-  ajustarSeparador(planilha);
-  montarResultados(planilha);
-  montarResumo(planilha);
+  ajustarSeparador_(planilha);
+  montarResultados_(planilha);
+  montarResumo_(planilha);
   if (abaVazia) planilha.deleteSheet(abaVazia);
 
   // Junta formulário e planilha numa pasta com o nome da empresa
@@ -225,24 +225,26 @@ function criarFormularioEmpresa() {
 var COLUNAS = ['B:M', 'N:Y', 'Z:AK', 'AL:AW', 'AX:BI', 'BJ:BU', 'BV:CG'];
 var LINHAS = 500; // quantas respostas a aba Resultados comporta
 
+// Funções terminadas em _ são internas e não aparecem na lista "Executar".
+
 // Separador de argumentos das fórmulas: planilhas em português usam ";",
 // em inglês usam ",". As fórmulas abaixo são escritas com "," e convertidas aqui.
 var SEP = ',';
-function ajustarSeparador(planilha) {
+function ajustarSeparador_(planilha) {
   SEP = /^(en|ja|zh|ko|th|he)/.test(planilha.getSpreadsheetLocale()) ? ',' : ';';
 }
-function f(formula) {
+function f_(formula) {
   return formula.replace(/,/g, SEP); // nenhuma fórmula tem vírgula dentro de texto
 }
 
-function faixa(ref) {
+function faixa_(ref) {
   return 'IFS(' + ref + '<=12,"Crítico",' + ref + '<=24,"Alto desalinhamento",' +
     ref + '<=36,"Instável",TRUE,"Alinhado")';
 }
 
 // Aba Resultados: uma linha por pessoa, com a soma de cada letra (0 a 48),
-// a faixa de cada letra e a letra com menor pontuação.
-function montarResultados(planilha) {
+// a faixa_ de cada letra e a letra com menor pontuação.
+function montarResultados_(planilha) {
   var aba = planilha.insertSheet('Resultados');
   var letrasCol = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
   var titulos = ['Data'];
@@ -260,27 +262,27 @@ function montarResultados(planilha) {
         p[0] + r + ':' + p[1] + r + ',1))))');
     });
     letrasCol.forEach(function (c) {
-      linha.push('=IF(' + c + r + '="","",' + faixa(c + r) + ')');
+      linha.push('=IF(' + c + r + '="","",' + faixa_(c + r) + ')');
     });
     linha.push('=IF(B' + r + '="","",INDEX($B$1:$H$1,1,MATCH(MIN(B' + r + ':H' + r +
       '),B' + r + ':H' + r + ',0)))');
     formulas.push(linha);
   }
   aba.getRange(2, 1, LINHAS, titulos.length).setFormulas(
-    formulas.map(function (linha) { return linha.map(f); }));
+    formulas.map(function (linha) { return linha.map(f_); }));
   aba.setFrozenRows(1);
   aba.getRange(2, 1, LINHAS, 1).setNumberFormat('dd/mm/yyyy hh:mm');
 }
 
 // Aba Resumo: médias do grupo, para a devolutiva à empresa.
-function montarResumo(planilha) {
+function montarResumo_(planilha) {
   var aba = planilha.insertSheet('Resumo', 0);
   var fim = LINHAS + 1;
   aba.getRange('A1:B2').setValues([
     ['Empresa', EMPRESA],
     ['Respostas', '']
   ]);
-  aba.getRange('B2').setFormula(f('=COUNT(Resultados!B2:B' + fim + ')'));
+  aba.getRange('B2').setFormula(f_('=COUNT(Resultados!B2:B' + fim + ')'));
   aba.getRange('A4:C4').setValues([['Dimensão', 'Média (0 a 48)', 'Faixa']]);
 
   var letrasCol = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
@@ -290,13 +292,13 @@ function montarResumo(planilha) {
     return [
       '=IF($B$2<' + MINIMO_RESPOSTAS + ',"Poucas respostas",ROUND(AVERAGE(Resultados!' +
         letrasCol[i] + '2:' + letrasCol[i] + fim + '),1))',
-      '=IF(ISNUMBER(B' + r + '),' + faixa('B' + r) + ',"")'
-    ].map(f);
+      '=IF(ISNUMBER(B' + r + '),' + faixa_('B' + r) + ',"")'
+    ].map(f_);
   });
   aba.getRange(5, 2, 7, 2).setFormulas(linhas);
   aba.getRange('A13:B13').setValues([['Menor área do grupo', '']]);
   aba.getRange('B13').setFormula(
-    f('=IF(COUNT(B5:B11)=0,"",INDEX(A5:A11,MATCH(MIN(B5:B11),B5:B11,0)))'));
+    f_('=IF(COUNT(B5:B11)=0,"",INDEX(A5:A11,MATCH(MIN(B5:B11),B5:B11,0)))'));
   aba.getRange('A15').setValue(
     'Médias só aparecem com ' + MINIMO_RESPOSTAS + ' respostas ou mais, para ninguém ser identificado. ' +
     'Para a empresa, envie só esta aba (Arquivo → Baixar → PDF), nunca as respostas individuais.');
@@ -319,8 +321,8 @@ function refazerAbas() {
     var aba = planilha.getSheetByName(nome);
     if (aba) planilha.deleteSheet(aba);
   });
-  ajustarSeparador(planilha);
-  montarResultados(planilha);
-  montarResumo(planilha);
+  ajustarSeparador_(planilha);
+  montarResultados_(planilha);
+  montarResumo_(planilha);
   Logger.log('Abas refeitas em: ' + planilha.getUrl());
 }
