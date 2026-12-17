@@ -189,8 +189,17 @@ function criarPeloPainel() {
     return;
   }
 
-  painel.toast('Criando o formulário de ' + nome + '... (leva uns 30 segundos)', 'ALINHAR', -1);
-  var r = criarFormulario_(nome);
+  painel.toast('Criando o formulário de ' + nome + '... (pode levar até 1 minuto)', 'ALINHAR', -1);
+  var r;
+  try {
+    r = criarFormulario_(nome);
+  } catch (e) {
+    painel.toast('Não deu certo desta vez.', 'ALINHAR', 3);
+    ui.alert('Não foi possível criar o formulário',
+      'O Google demorou para responder. Nada ficou pela metade: é só clicar de novo em ' +
+      'ALINHAR → Criar formulário de empresa.\n\nDetalhe técnico: ' + e.message, ui.ButtonSet.OK);
+    return;
+  }
   aba.appendRow([nome, new Date(), r.linkParticipantes, r.planilha, r.editarFormulario, r.pasta]);
   painel.toast('Pronto!', 'ALINHAR', 3);
 
@@ -233,8 +242,39 @@ function criarFormularioEmpresa() {
 
 // ---------- Criação do formulário e da planilha ----------
 
+// Repete uma etapa quando o Google responde com falha passageira
+// (ex.: "O serviço Planilhas apresentou falha ao acessar o documento").
+function tentar_(etapa) {
+  for (var tentativa = 1; ; tentativa++) {
+    try {
+      return etapa();
+    } catch (e) {
+      if (tentativa >= 4) throw e;
+      Utilities.sleep(3000 * tentativa);
+      SpreadsheetApp.flush();
+    }
+  }
+}
+
+// Cria tudo; se der erro no meio, manda para a lixeira o que já tinha sido
+// criado, para não sobrar formulário ou planilha pela metade.
 function criarFormulario_(empresa) {
+  var criados = [];
+  try {
+    return montarTudo_(empresa, criados);
+  } catch (e) {
+    criados.forEach(function (id) {
+      try { DriveApp.getFileById(id).setTrashed(true); } catch (ignorado) {
+        try { DriveApp.getFolderById(id).setTrashed(true); } catch (ignorado2) {}
+      }
+    });
+    throw e;
+  }
+}
+
+function montarTudo_(empresa, criados) {
   var form = FormApp.create('Método A.L.I.N.H.A.R — ' + empresa);
+  criados.push(form.getId());
   form.setTitle('Método A.L.I.N.H.A.R — Mapeamento de alinhamento');
 
   form.setDescription(
@@ -291,21 +331,32 @@ function criarFormulario_(empresa) {
 
   // Planilha de respostas
   var planilha = SpreadsheetApp.create('Método A.L.I.N.H.A.R — ' + empresa + ' — Respostas');
+  criados.push(planilha.getId());
   form.setDestination(FormApp.DestinationType.SPREADSHEET, planilha.getId());
   SpreadsheetApp.flush();
-  var abaVazia = null;
-  planilha.getSheets().forEach(function (aba) {
-    if (aba.getFormUrl()) aba.setName('Respostas');
-    else abaVazia = aba;
-  });
+  Utilities.sleep(2000);
 
-  ajustarSeparador_(planilha);
-  montarResultados_(planilha);
-  montarResumo_(planilha, empresa);
-  if (abaVazia) planilha.deleteSheet(abaVazia);
+  tentar_(function () {
+    planilha.getSheets().forEach(function (aba) {
+      if (aba.getFormUrl()) aba.setName('Respostas');
+    });
+    ajustarSeparador_(planilha);
+  });
+  tentar_(function () { montarResultados_(planilha); });
+  SpreadsheetApp.flush();
+  Utilities.sleep(2000);
+  tentar_(function () { montarResumo_(planilha, empresa); });
+  tentar_(function () {
+    planilha.getSheets().forEach(function (aba) {
+      if (!aba.getFormUrl() && ['Resumo', 'Resultados'].indexOf(aba.getName()) < 0) {
+        planilha.deleteSheet(aba); // remove a "Página1" vazia
+      }
+    });
+  });
 
   // Junta formulário e planilha numa pasta com o nome da empresa
   var pasta = DriveApp.createFolder('Método A.L.I.N.H.A.R — ' + empresa);
+  criados.push(pasta.getId());
   DriveApp.getFileById(form.getId()).moveTo(pasta);
   DriveApp.getFileById(planilha.getId()).moveTo(pasta);
 
@@ -341,6 +392,8 @@ function faixa_(ref) {
 // Aba Resultados: uma linha por pessoa, com a soma de cada letra (0 a 48),
 // a faixa_ de cada letra e a letra com menor pontuação.
 function montarResultados_(planilha) {
+  var antiga = planilha.getSheetByName('Resultados');
+  if (antiga) planilha.deleteSheet(antiga); // permite repetir a etapa
   var aba = planilha.insertSheet('Resultados');
   var letrasCol = ['B', 'C', 'D', 'E', 'F', 'G', 'H'];
   var titulos = ['Data'];
@@ -378,6 +431,8 @@ function montarResultados_(planilha) {
 
 // Aba Resumo: médias do grupo, para a devolutiva à empresa.
 function montarResumo_(planilha, empresa) {
+  var antiga = planilha.getSheetByName('Resumo');
+  if (antiga) planilha.deleteSheet(antiga); // permite repetir a etapa
   var aba = planilha.insertSheet('Resumo', 0);
   var fim = LINHAS + 1;
   aba.getRange('A1:B2').setValues([
