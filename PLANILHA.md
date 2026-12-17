@@ -11,7 +11,7 @@ O Ricardo cria os formulários por uma planilha, o **Painel ALINHAR**, sem mexer
 1. Abra a planilha **Painel ALINHAR**.
 2. Clique no menu **ALINHAR → Criar formulário de empresa**. Ele fica depois de "Ajuda" e, em telas estreitas, pode ficar escondido nos "…".
 3. Digite o nome da empresa (ou "Atendimento individual") e clique em **OK**.
-4. Em uns 30 segundos aparece o **link para enviar aos participantes**. Ele fica guardado, junto com os outros links, na aba **Empresas**.
+4. Em 30 segundos a 2 minutos aparece o **link para enviar aos participantes**. Ele fica guardado, junto com os outros links, na aba **Empresas**. Se aparecer "Não foi possível criar o formulário" (o Google às vezes falha), é só tentar de novo: o painel repete as etapas sozinho e apaga o que ficou pela metade.
 
 Na primeira vez que alguém usa o menu, o Google pede autorização. Clique em **OK**, escolha a conta, depois **Avançado → Acessar Painel ALINHAR (não seguro)** e **Permitir**. O aviso aparece porque o script é próprio, não da loja do Google.
 
