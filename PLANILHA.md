@@ -2,21 +2,29 @@
 
 Cada empresa tem **o seu próprio formulário e a sua própria planilha**. Assim as respostas de uma empresa nunca se misturam com as de outra, e a média do grupo sai direto, sem filtro.
 
-## Como criar o formulário de uma empresa
+## Como criar o formulário de uma empresa: o Painel ALINHAR
 
-O script [ferramentas/criar-formulario.gs](ferramentas/criar-formulario.gs) monta tudo sozinho. Ele roda no Google Apps Script, na conta Google do Ricardo.
+O Ricardo cria os formulários por uma planilha, o **Painel ALINHAR**, sem mexer em código. O código do painel é o arquivo [ferramentas/criar-formulario.gs](ferramentas/criar-formulario.gs).
 
-**Na primeira vez:**
+**Para usar:**
 
-1. Abra **script.google.com** e clique em **Novo projeto**.
-2. Apague o conteúdo que vem pronto e cole o arquivo `criar-formulario.gs` inteiro.
-3. Dê um nome ao projeto (ex.: "Criar formulário ALINHAR") e salve.
+1. Abra a planilha **Painel ALINHAR**.
+2. Clique no menu **ALINHAR → Criar formulário de empresa**. Ele fica depois de "Ajuda" e, em telas estreitas, pode ficar escondido nos "…".
+3. Digite o nome da empresa (ou "Atendimento individual") e clique em **OK**.
+4. Em uns 30 segundos aparece o **link para enviar aos participantes**. Ele fica guardado, junto com os outros links, na aba **Empresas**.
 
-**Para cada empresa:**
+Na primeira vez que alguém usa o menu, o Google pede autorização. Clique em **OK**, escolha a conta, depois **Avançado → Acessar Painel ALINHAR (não seguro)** e **Permitir**. O aviso aparece porque o script é próprio, não da loja do Google.
 
-1. Abra o projeto e troque o nome na linha `var EMPRESA = '...'`. Salve com Ctrl+S.
-2. Escolha a função `criarFormularioEmpresa` e clique em **Executar**. Na primeira vez, o Google pede autorização: aceite.
-3. Abra o **Registro de execução** e copie os links: o do formulário (para editar), o **link para os participantes** e o da planilha.
+**Para passar o painel para outra conta (por exemplo, a do Ricardo):** abra o painel logado na conta nova e clique em **Arquivo → Fazer uma cópia**. A cópia leva o código junto. A partir daí, tudo o que ele criar fica no Drive dele: formulários, respostas, nomes e WhatsApps.
+
+**Para montar o painel do zero:**
+
+1. Crie uma planilha nova no Google Planilhas e chame de "Painel ALINHAR".
+2. Abra **Extensões → Apps Script**. Em tela estreita, use a lupa de pesquisa de menus e digite "Apps Script".
+3. Apague o conteúdo, cole o arquivo `criar-formulario.gs` inteiro e salve (Ctrl+S).
+4. Volte para a planilha e recarregue a página (F5). O menu **ALINHAR** aparece.
+
+> O projeto precisa ser aberto **por dentro da planilha** (Extensões → Apps Script). Um projeto criado direto em script.google.com fica "solto" e o menu não aparece.
 
 O script cria uma pasta no Google Drive com o nome da empresa, e dentro dela:
 
@@ -27,7 +35,7 @@ O script cria uma pasta no Google Drive com o nome da empresa, e dentro dela:
 | Planilha → **Resultados** | Uma linha por pessoa: soma de cada letra (0 a 48), faixa de cada letra, menor área e, se a pessoa preencheu, nome e WhatsApp. **Só para o Ricardo.** |
 | Planilha → **Respostas** | Criada pelo Forms. **Ninguém mexe aqui.** |
 
-> Para atendimento individual, rode o script com `EMPRESA = 'Atendimento individual'` (ou o nome que preferir) e use sempre o mesmo formulário.
+> Para atendimento individual, crie pelo painel um formulário chamado "Atendimento individual" e use sempre o mesmo.
 
 ## A escala e as faixas
 
@@ -90,5 +98,5 @@ Hoje nenhuma precisa ser invertida. Se um dia alguma for reescrita no negativo (
 - **Para a empresa, mande só a aba Resumo** (Arquivo → Baixar → PDF, com só essa aba selecionada). Nunca compartilhe a planilha com as respostas individuais.
 - **Não edite, ordene nem apague linhas na aba Respostas.** Para analisar, use as outras abas.
 - **Não acrescente perguntas antes das afirmações** (ex.: setor, idade): as colunas mudam de lugar e as fórmulas passam a somar errado.
-- **Teste numa empresa de mentira:** na primeira vez, rode o script com `EMPRESA = 'Teste'` e responda marcando tudo "Sempre". Deve dar 48 em todas as letras, faixa "Alinhado". Depois apague a pasta "Teste" do Drive. Não teste no formulário de uma empresa real: apagar respostas no Forms não apaga as linhas da planilha.
+- **Teste numa empresa de mentira:** se quiser testar, crie pelo painel uma empresa chamada "Teste" e responda marcando tudo "Sempre". Deve dar 48 em todas as letras, faixa "Alinhado". Depois apague a pasta "Teste" do Drive. Não teste no formulário de uma empresa real: apagar respostas no Forms não apaga as linhas da planilha.
 - **A planilha guarda até 500 respostas** por empresa. Se precisar de mais, troque `LINHAS` no script antes de criar.
