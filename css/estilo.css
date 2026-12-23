@@ -544,3 +544,29 @@ a:hover { color: var(--cor-dourado-texto); }
 @media (min-width: 760px) {
   .servicos { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- Texto justificado ----------
+ * Só nos textos corridos. Títulos, frases em destaque, botões e contatos
+ * continuam como estão. "hyphens" separa as sílabas para não abrir
+ * espaços grandes entre as palavras em colunas estreitas. */
+.secao__cabecalho p:last-child,
+.sobre__texto p,
+.servico p,
+.letra p,
+.empresas__texto p,
+.etapas li,
+.rodape__privacidade p,
+.rodape__pequeno {
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+.sobre__texto .sobre__registro,
+.sobre__texto .sobre__frase,
+.servico .servico__subtitulo {
+  text-align: left;
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+/* O e-mail é uma palavra longa: pode quebrar no meio para não abrir um vão */
+.rodape__privacidade a { word-break: break-all; }
