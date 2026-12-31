@@ -37,6 +37,9 @@ var MINIMO_RESPOSTAS = 5;
 
 var ESCALA = ['0 - Nunca', '1 - Raramente', '2 - Às vezes', '3 - Frequentemente', '4 - Sempre'];
 
+// Legenda da pontuação nos textos do formulário: uma opção por linha.
+var LEGENDA = ESCALA.join('\n').replace(/ - /g, ' = ');
+
 var LETRAS = [
   {
     titulo: 'A — Autoconhecimento',
@@ -283,7 +286,7 @@ function montarTudo_(empresa, criados) {
     'criado pelo psicólogo Ricardo Edivin Barreto (CRP 04/66272).\n\n' +
     'São 84 afirmações, divididas em 7 dimensões. Para cada uma, marque com que ' +
     'frequência ela acontece na sua vida hoje:\n' +
-    '0 = Nunca · 1 = Raramente · 2 = Às vezes · 3 = Frequentemente · 4 = Sempre\n\n' +
+    LEGENDA + '\n\n' +
     'Não existe resposta certa ou errada: responda com sinceridade, pensando no seu dia a dia. ' +
     'Leva cerca de 10 minutos.\n\n' +
     'Importante: este mapeamento não tem validação científica e não substitui uma ' +
@@ -306,8 +309,7 @@ function montarTudo_(empresa, criados) {
     if (i > 0) form.addPageBreakItem().setTitle(letra.titulo);
     form.addGridItem()
       .setTitle(letra.titulo)
-      .setHelpText('Parte ' + (i + 1) + ' de 7. ' +
-        '0 = Nunca · 1 = Raramente · 2 = Às vezes · 3 = Frequentemente · 4 = Sempre')
+      .setHelpText('Parte ' + (i + 1) + ' de 7\n\n' + LEGENDA)
       .setRows(letra.itens)
       .setColumns(ESCALA)
       .setRequired(true); // exige uma resposta em cada linha
